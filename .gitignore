@@ -1,0 +1,21 @@
+# Build output
+build/
+dist/
+out/
+run/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.eclipse/
+.classpath
+.project
+.settings/
+
+# Local upstream reference jars (never commit)
+libs/
+*.bak
+build.log

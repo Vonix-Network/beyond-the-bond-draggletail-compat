@@ -1,0 +1,81 @@
+name: Build and publish release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Validate shadowed mixin config against pinned Beyond the Bond 0.1.4
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/deps
+          curl --fail --location --retry 3 --output build/deps/beyond-the-bond-0.1.4.jar \
+            https://mediafilez.forgecdn.net/files/9953/783/beyond-the-bond-0.1.4-neoforge-1.21.1.jar
+          unzip -p build/deps/beyond-the-bond-0.1.4.jar beyondthebond.mixins.json > /tmp/upstream.mixins.json
+          diff -u /tmp/upstream.mixins.json src/main/resources/beyondthebond.mixins.json > /tmp/mixins.diff || true
+          # Only the defaultRequire line may differ.
+          test "$(grep -c '^[-+][^-+]' /tmp/mixins.diff)" -eq 2
+          grep -q '^-    "defaultRequire": 1$' /tmp/mixins.diff
+          grep -q '^+    "defaultRequire": 0$' /tmp/mixins.diff
+          cat /tmp/mixins.diff
+
+      - name: Build
+        shell: bash
+        env:
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '1.0.0' }}
+        run: |
+          set -euo pipefail
+          if [[ "$VERSION" == v* ]]; then VERSION="${VERSION#v}"; fi
+          export VERSION
+          ./scripts/build.sh
+
+      - name: Validate artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          jars=(dist/dragons-compat-*.jar)
+          test "${#jars[@]}" -eq 1
+          jar="${jars[0]}"
+          test -s "$jar"
+          unzip -t "$jar" >/dev/null
+          unzip -p "$jar" META-INF/neoforge.mods.toml | grep -q 'modId="btb_dtucompatzeo"'
+          unzip -p "$jar" META-INF/neoforge.mods.toml | grep -q 'modId="beyondthebond"'
+          unzip -p "$jar" META-INF/neoforge.mods.toml | grep -q 'modId="draggletailutils"'
+          unzip -Z1 "$jar" | grep -q '^beyondthebond.mixins.json$'
+          unzip -Z1 "$jar" | grep -q '^dev/btbcompat/BtbCompat.class$'
+          unzip -p "$jar" beyondthebond.mixins.json | grep -q '"defaultRequire": 0'
+          ! unzip -Z1 "$jar" | grep -E '(^|/)(net/magister|dev/beyondthebond|net/alicethekitsune)' >/dev/null
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="${GITHUB_REF_NAME#v}"
+            [[ "$jar" == *"-${tag}.jar" ]]
+            unzip -p "$jar" META-INF/neoforge.mods.toml | grep -q "version=\"${tag}\""
+          fi
+          (cd dist && sha256sum "$(basename "$jar")") | tee SHA256SUMS
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: false
+          files: |
+            dist/*.jar
+            SHA256SUMS
+          generate_release_notes: true
