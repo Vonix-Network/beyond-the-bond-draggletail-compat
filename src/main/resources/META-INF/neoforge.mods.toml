@@ -5,7 +5,7 @@ license="MIT"
 [[mods]]
 modId="btb_dtucompatzeo"
 version="1.0.0"
-displayName="Dragons Compat: Beyond the Bond x Draggle-Tail Utils"
+displayName="Beyond the Bond x Draggle-Tail Utils Compat"
 description="Fixes the mixin crash between Beyond the Bond 0.1.4 and Draggle-Tail Utils 2.4.1 (duplicate @Redirect on FaunaBase.travelTimed). Pinned to these exact versions."
 
 [[dependencies.btb_dtucompatzeo]]

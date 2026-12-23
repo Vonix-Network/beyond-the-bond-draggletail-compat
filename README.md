@@ -1,4 +1,4 @@
-# Dragons Compat: Beyond the Bond x Draggle-Tail Utils
+# Beyond the Bond x Draggle-Tail Utils Compat
 
 Unofficial compatibility fix for **Beyond the Bond** and **Draggle-Tail Utils** on
 Minecraft 1.21.1 / NeoForge.
@@ -50,14 +50,14 @@ Everything else from both mods is unchanged.
 
 ## Install
 
-Drop `dragons-compat-1.0.0.jar` into the instance/server `mods/` folder alongside both
+Drop `beyond-the-bond-draggletail-compat-1.0.0.jar` into the instance/server `mods/` folder alongside both
 addon jars. No config or other changes. Client and server both work (single-player packs
 need it on the client; dedicated servers need it in the server `mods/` folder).
 
 ## Build
 
 ```bash
-./scripts/build.sh          # builds dist/dragons-compat-1.0.0.jar with plain JDK 21
+./scripts/build.sh          # builds dist/beyond-the-bond-draggletail-compat-1.0.0.jar with plain JDK 21
 ```
 
 Tagged pushes (`v*`) build the jar on GitHub Actions and attach it to the GitHub release

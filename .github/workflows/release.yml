@@ -51,7 +51,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          jars=(dist/dragons-compat-*.jar)
+          jars=(dist/beyond-the-bond-draggletail-compat-*.jar)
           test "${#jars[@]}" -eq 1
           jar="${jars[0]}"
           test -s "$jar"

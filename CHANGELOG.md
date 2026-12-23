@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Initial **Dragons Compat** companion for Beyond the Bond 0.1.4 + Draggle-Tail Utils 2.4.1
+- Initial **Beyond the Bond x Draggle-Tail Utils Compat** companion for Beyond the Bond 0.1.4 + Draggle-Tail Utils 2.4.1
   on Minecraft 1.21.1 / NeoForge 21.1.x.
 - Ships a shadowed `beyondthebond.mixins.json` with `injectors.defaultRequire` changed from
   `1` to `0` (the only difference), so the duplicate `@Redirect` on
